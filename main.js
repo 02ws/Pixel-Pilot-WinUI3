@@ -1,10 +1,9 @@
 /**
- * Electron 主进程 - WinUI 3 风格消消乐游戏
+ * Electron 主进程 - Pixel Pilot (像素飞行员)
  * 功能:
- *  - 创建自定义窗口 (无边框 + 自定义标题栏)
+ *  - 创建自定义窗口
  *  - 本地 Web 服务器加载游戏
  *  - 原生菜单和快捷键
- *  - 高分持久化
  */
 
 const {
@@ -29,47 +28,8 @@ let mainWindow = null;
 let tray = null;
 let localServer = null;
 
-// 配置文件路径
-const configPath = path.join(app.getPath('userData'), 'gems-config.json');
-
-// 默认配置
-const defaultConfig = {
-  highScore: 0,
-  totalGames: 0,
-  totalGems: 0,
-  bestCombo: 0,
-  theme: 'light',
-  windowSize: { width: 520, height: 900 },
-  alwaysOnTop: false
-};
-
-/**
- * 读取配置文件
- */
-function loadConfig() {
-  try {
-    if (fs.existsSync(configPath)) {
-      const raw = fs.readFileSync(configPath, 'utf-8');
-      return { ...defaultConfig, ...JSON.parse(raw) };
-    }
-  } catch (e) {
-    console.error('[配置] 读取失败:', e.message);
-  }
-  return { ...defaultConfig };
-}
-
-/**
- * 保存配置文件
- */
-function saveConfig(config) {
-  try {
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
-    return true;
-  } catch (e) {
-    console.error('[配置] 保存失败:', e.message);
-    return false;
-  }
-}
+// 游戏页面文件
+const GAME_HTML = '飞机大战.html';
 
 /**
  * 启动本地 HTTP 服务器，用于加载游戏文件
@@ -83,16 +43,13 @@ function startLocalServer() {
     const tryCreateServer = (portToTry) => {
       const server = http.createServer((req, res) => {
         try {
-          // 解析请求路径
           const parsedUrl = url.parse(req.url);
           let filePath = decodeURIComponent(parsedUrl.pathname);
 
-          // 默认文件
           if (filePath === '/' || filePath === '') {
-            filePath = '/xiaoxiaole.html';
+            filePath = '/' + GAME_HTML;
           }
 
-          // 安全检查: 防止路径穿越
           if (filePath.includes('..') || filePath.includes('~')) {
             res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
             res.end('403 Forbidden');
@@ -100,15 +57,13 @@ function startLocalServer() {
           }
 
           const fullPath = path.join(baseDir, filePath);
-          
-          // 检查文件是否存在
+
           if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
             res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
             res.end('404 Not Found: ' + filePath);
             return;
           }
 
-          // 确定 MIME 类型
           const ext = path.extname(fullPath).toLowerCase();
           const mimeTypes = {
             '.html': 'text/html; charset=utf-8',
@@ -127,8 +82,6 @@ function startLocalServer() {
           };
 
           const contentType = mimeTypes[ext] || 'application/octet-stream';
-
-          // 读取并返回文件
           const fileContent = fs.readFileSync(fullPath);
           res.writeHead(200, {
             'Content-Type': contentType,
@@ -143,7 +96,6 @@ function startLocalServer() {
         }
       });
 
-      // 尝试监听端口
       server.listen(portToTry, '127.0.0.1', () => {
         console.log(`[服务器] 已启动: http://127.0.0.1:${portToTry}`);
         resolve({ server, port: portToTry });
@@ -151,7 +103,6 @@ function startLocalServer() {
 
       server.on('error', (err) => {
         if (err.code === 'EADDRINUSE') {
-          console.log(`[服务器] 端口 ${portToTry} 已占用，尝试 ${portToTry + 1}`);
           tryCreateServer(portToTry + 1);
         } else {
           console.error('[服务器] 启动失败:', err.message);
@@ -168,42 +119,35 @@ function startLocalServer() {
  * 创建主窗口
  */
 async function createWindow() {
-  // 启动本地服务器
   const serverResult = await startLocalServer();
   if (serverResult) {
     localServer = serverResult.server;
   }
 
-  // 加载配置
-  const config = loadConfig();
-
-  // 获取屏幕信息
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-  const windowWidth = config.windowSize.width || 520;
-  const windowHeight = Math.min(config.windowSize.height || 900, height - 40);
+  const windowWidth = 520;
+  const windowHeight = Math.min(920, height - 20);
   const windowX = Math.floor((width - windowWidth) / 2);
   const windowY = Math.floor((height - windowHeight) / 2);
 
-  // 创建浏览器窗口（固定大小：520 × 900）
   mainWindow = new BrowserWindow({
-    width: 520,
-    height: 900,
+    width: windowWidth,
+    height: windowHeight,
     x: windowX,
     y: windowY,
-    minWidth: 520,
+    minWidth: 480,
     maxWidth: 520,
-    minHeight: 900,
-    maxHeight: 900,
+    minHeight: 880,
+    maxHeight: 940,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
     backgroundColor: '#F3F3F3',
-    title: '消消乐 · WinUI3',
-    icon: path.join(__dirname, 'icon.ico'),
+    title: 'Pixel Pilot',
+    icon: path.join(__dirname, 'icon-airplane.ico'),
     frame: true,
     autoHideMenuBar: true,
     show: false,
-    alwaysOnTop: config.alwaysOnTop,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -214,15 +158,12 @@ async function createWindow() {
     }
   });
 
-  // 加载游戏页面
   if (serverResult) {
-    mainWindow.loadURL(`http://127.0.0.1:${serverResult.port}/xiaoxiaole.html`);
+    mainWindow.loadURL(`http://127.0.0.1:${serverResult.port}/${GAME_HTML}`);
   } else {
-    // 备用方案：直接加载文件
-    mainWindow.loadFile(path.join(__dirname, 'xiaoxiaole.html'));
+    mainWindow.loadFile(path.join(__dirname, GAME_HTML));
   }
 
-  // 页面准备好后显示
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
     mainWindow.focus();
@@ -238,9 +179,7 @@ async function createWindow() {
  */
 function createTray() {
   try {
-    const iconPath = path.join(__dirname, 'icon.ico');
-    
-    // 创建简单的图标（如果文件不存在）
+    const iconPath = path.join(__dirname, 'icon-airplane.ico');
     let trayIcon;
     if (fs.existsSync(iconPath)) {
       trayIcon = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
@@ -249,8 +188,8 @@ function createTray() {
     }
 
     tray = new Tray(trayIcon);
-    tray.setToolTip('消消乐 · WinUI3');
-    
+    tray.setToolTip('Pixel Pilot');
+
     const contextMenu = Menu.buildFromTemplate([
       {
         label: '显示主窗口',
@@ -262,46 +201,27 @@ function createTray() {
           }
         }
       },
-      {
-        label: '置顶窗口',
-        type: 'checkbox',
-        checked: mainWindow ? mainWindow.isAlwaysOnTop() : false,
-        click: (menuItem) => {
-          if (mainWindow) {
-            mainWindow.setAlwaysOnTop(menuItem.checked);
-            const config = loadConfig();
-            config.alwaysOnTop = menuItem.checked;
-            saveConfig(config);
-          }
-        }
-      },
       { type: 'separator' },
       {
         label: '在浏览器中打开',
         click: () => {
-          shell.openExternal('http://127.0.0.1:5858/xiaoxiaole.html');
-        }
-      },
-      {
-        label: '打开游戏目录',
-        click: () => {
-          shell.openPath(__dirname);
+          shell.openExternal('http://127.0.0.1:5858/' + GAME_HTML);
         }
       },
       { type: 'separator' },
       {
-        label: '关于 Gems',
+        label: '关于',
         click: () => {
           dialog.showMessageBox(mainWindow, {
             type: 'info',
-            title: '关于 Gems 消消乐',
-            message: `Gems · 缤纷消消乐`,
-            detail: `版本: ${app.getVersion()}\n\n一款 WinUI 3 风格的三消游戏。\n使用 Electron 构建。\n\n© ${new Date().getFullYear()} Gems Game Studio`,
-            buttons: ['确定'],
-            icon: trayIcon
+            title: 'About Pixel Pilot',
+            message: 'Pixel Pilot',
+            detail: `Version: ${app.getVersion()}\n\nA WinUI 3-style pixel airplane shooter.\nBuilt with Electron.\n\n© ${new Date().getFullYear()} Pixel Pilot Team`,
+            buttons: ['确定']
           });
         }
       },
+      { type: 'separator' },
       {
         label: '退出',
         click: () => {
@@ -331,7 +251,6 @@ function createMenu() {
   const isMac = process.platform === 'darwin';
 
   const template = [
-    // 文件菜单
     {
       label: '文件',
       submenu: [
@@ -360,7 +279,6 @@ function createMenu() {
         }
       ]
     },
-    // 编辑菜单
     {
       label: '编辑',
       submenu: [
@@ -373,7 +291,6 @@ function createMenu() {
         { label: '全选', accelerator: 'CmdOrCtrl+A', role: 'selectall' }
       ]
     },
-    // 视图菜单
     {
       label: '视图',
       submenu: [
@@ -421,7 +338,6 @@ function createMenu() {
         }
       ]
     },
-    // 帮助菜单
     {
       label: '帮助',
       submenu: [
@@ -431,28 +347,27 @@ function createMenu() {
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '游戏说明',
-              message: '🎮 怎么玩?',
+              title: 'How to Play · Pixel Pilot',
+              message: '🎮 操作指南',
               detail:
-                '1. 点击一个宝石选中它\n' +
-                '2. 点击相邻宝石进行交换\n' +
-                '3. 三个或更多相同宝石连成一线即可消除\n' +
-                '4. 连锁消除可获得额外分数\n' +
-                '5. 在步数耗尽前达到目标分数即可通关\n\n' +
-                '快捷键:\n' +
+                '【控制飞机】\n' +
+                '  A / D 键：左右移动\n' +
+                '  鼠标点击：自动射击\n\n' +
+                '【游戏控制】\n' +
+                '  P 键：暂停/继续\n' +
+                '  R 键 / F5：重新开始\n' +
+                '  Q 键：投放炸弹（消灭范围内敌机）\n\n' +
+                '【关于游戏】\n' +
+                '  • 像素风格战机\n' +
+                '  • WinUI 3 Fluent Design 界面\n' +
+                '  • 支持深浅主题切换\n' +
+                '  • 支持中英双语\n\n' +
+                '快捷键：\n' +
                 '  F1 - 显示帮助\n' +
-                '  Ctrl+R - 重新开始\n' +
-                '  F5 - 刷新页面\n' +
                 '  F11 - 全屏\n' +
                 '  F12 - 开发者工具',
               buttons: ['确定']
             });
-          }
-        },
-        {
-          label: '在浏览器中打开',
-          click: () => {
-            shell.openExternal('http://127.0.0.1:5858/xiaoxiaole.html');
           }
         },
         { type: 'separator' },
@@ -462,8 +377,8 @@ function createMenu() {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
               title: '关于',
-              message: 'Gems 消消乐',
-              detail: `版本: ${app.getVersion()}\nElectron: ${process.versions.electron}\n\n使用 Electron 构建的 WinUI 3 风格三消游戏`,
+              message: 'Pixel Pilot',
+              detail: `版本: ${app.getVersion()}\nElectron: ${process.versions.electron}\n\n一款 WinUI 3 风格的像素飞机大战游戏`,
               buttons: ['确定']
             });
           }
@@ -477,125 +392,24 @@ function createMenu() {
 }
 
 /**
- * IPC 通信处理 - 与前端交互
- */
-function setupIPC() {
-  // 获取配置
-  ipcMain.handle('config:get', () => {
-    return loadConfig();
-  });
-
-  // 保存配置
-  ipcMain.handle('config:set', (event, newConfig) => {
-    const currentConfig = loadConfig();
-    const merged = { ...currentConfig, ...newConfig };
-    return saveConfig(merged);
-  });
-
-  // 更新最高分
-  ipcMain.handle('game:update-score', (event, scoreData) => {
-    const config = loadConfig();
-    let updated = false;
-
-    if (scoreData.score > config.highScore) {
-      config.highScore = scoreData.score;
-      updated = true;
-    }
-    if (scoreData.gems) {
-      config.totalGems += scoreData.gems;
-    }
-    if (scoreData.combo && scoreData.combo > config.bestCombo) {
-      config.bestCombo = scoreData.combo;
-    }
-    config.totalGames++;
-
-    saveConfig(config);
-    return {
-      success: true,
-      isNewHighScore: updated,
-      config: config
-    };
-  });
-
-  // 获取最高分
-  ipcMain.handle('game:get-high-score', () => {
-    return loadConfig().highScore;
-  });
-
-  // 获取应用信息
-  ipcMain.handle('app:get-info', () => {
-    return {
-      name: app.getName(),
-      version: app.getVersion(),
-      platform: process.platform,
-      nodeVersion: process.versions.node,
-      electronVersion: process.versions.electron,
-      chromeVersion: process.versions.chrome,
-      configPath: configPath,
-      appPath: app.getAppPath(),
-      userDataPath: app.getPath('userData')
-    };
-  });
-
-  // 在默认浏览器中打开
-  ipcMain.handle('app:open-in-browser', () => {
-    shell.openExternal('http://127.0.0.1:5858/xiaoxiaole.html');
-    return true;
-  });
-
-  // 最小化窗口
-  ipcMain.on('window:minimize', () => {
-    if (mainWindow) mainWindow.minimize();
-  });
-
-  // 最大化/还原
-  ipcMain.on('window:maximize', () => {
-    if (mainWindow) {
-      if (mainWindow.isMaximized()) mainWindow.unmaximize();
-      else mainWindow.maximize();
-    }
-  });
-
-  // 关闭窗口
-  ipcMain.on('window:close', () => {
-    if (mainWindow) mainWindow.close();
-  });
-
-  // 设置窗口置顶
-  ipcMain.on('window:always-on-top', (event, flag) => {
-    if (mainWindow) mainWindow.setAlwaysOnTop(flag);
-  });
-}
-
-/**
  * Electron 应用生命周期
  */
-
-// 应用准备就绪
 app.whenReady().then(() => {
   console.log(`[应用] ${app.getName()} v${app.getVersion()} 已启动`);
   console.log(`[应用] 平台: ${process.platform} | Node: ${process.versions.node} | Electron: ${process.versions.electron}`);
-  console.log(`[应用] 配置路径: ${configPath}`);
 
-  // 设置应用名称（任务栏显示）
-  app.setName('消消乐');
-  app.setAppUserModelId('消消乐');
+  app.setName('Pixel Pilot');
+  app.setAppUserModelId('Pixel Pilot');
 
-  // 创建窗口、菜单、托盘
   createWindow();
   createMenu();
 
-  // macOS 上显示 Dock 菜单
   if (process.platform === 'darwin') {
-    // createTray();  // macOS 可选
+    // macOS 无托盘
   } else {
     createTray();
   }
 
-  // 设置 IPC 通信
-  setupIPC();
-
-  // macOS: 当没有窗口时点击 Dock 图标重新创建
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
@@ -603,32 +417,24 @@ app.whenReady().then(() => {
   });
 });
 
-// 所有窗口关闭后退出（macOS 除外）
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    // 清理本地服务器
     if (localServer) {
       try {
         localServer.close();
-      } catch (e) {
-        // 忽略
-      }
+      } catch (e) {}
     }
     app.quit();
   }
 });
 
-// 退出前清理
 app.on('before-quit', () => {
   if (localServer) {
     try {
       localServer.close();
       console.log('[服务器] 已关闭');
-    } catch (e) {
-      // 忽略
-    }
+    } catch (e) {}
   }
 });
 
-// 禁用 GPU 崩溃时的警告
 app.commandLine.appendSwitch('--disable-features', 'HardwareMediaKeyHandling');

@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>优势在我 · 飞机大战</title>
+<style>
+  /* ==================== WinUI 3 / Fluent Design System ==================== */
+  :root {
+    /* Fluent 系统色 - Windows 11 */
+    --fluent-blue: #0078D4;
+    --fluent-blue-light: #1a88e0;
+    --fluent-blue-dark: #005a9e;
+
+    /* Fluent 强调色 */
+    --fluent-red: #C42B1C;
+    --fluent-green: #107C10;
+    --fluent-orange: #D83B01;
+    --fluent-yellow: #F7B500;
+    --fluent-purple: #8764B8;
+    --fluent-pink: #E3008C;
+
+    /* Mica 材质变量 */
+    --mica-base: #F3F3F3;
+    --mica-alt: #E8E8EC;
+
+    /* 文字色 */
+    --text-primary: rgba(0, 0, 0, 0.89);
+    --text-secondary: rgba(0, 0, 0, 0.61);
+    --text-tertiary: rgba(0, 0, 0, 0.45);
+    --text-on-accent: #FFFFFF;
+
+    /* 边框 */
+    --card-border: rgba(0, 0, 0, 0.06);
+    --card-border-strong: rgba(0, 0, 0, 0.12);
+
+    /* Fluent 阴影 Elevation */
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-4: 0 4px 8px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+
+    /* 按钮 / 卡片背景 (浅色模式) */
+    --button-bg: #FBFBFB;
+    --button-bg-hover: #F5F5F5;
+    --button-bg-active: #EBEBEB;
+    --card-bg: #FFFFFF;
+    --board-bg: #FFFFFF;
+
+    /* 强调色 */
+    --accent-gold: #FFD700;
+    --accent-red: #E8485C;
+  }
+
+  /* ==================== 深色主题 ==================== */
+  [data-theme="dark"] {
+    --mica-base: #202020;
+    --mica-alt: #1B1B1B;
+
+    --text-primary: rgba(255, 255, 255, 0.92);
+    --text-secondary: rgba(255, 255, 255, 0.70);
+    --text-tertiary: rgba(255, 255, 255, 0.52);
+    --text-on-accent: #FFFFFF;
+
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-border-strong: rgba(255, 255, 255, 0.14);
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.15);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.20);
+    --shadow-4: 0 4px 8px rgba(0, 0, 0, 0.40), 0 4px 16px rgba(0, 0, 0, 0.25);
+
+    --button-bg: #2B2B2B;
+    --button-bg-hover: #353535;
+    --button-bg-active: #3E3E3E;
+    --card-bg: #2B2B2B;
+    --board-bg: #2B2B2B;
+  }
+
+  /* ==================== 基础重置 ==================== */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: var(--mica-base);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==================== WinUI 3 应用窗口 ==================== */
+  .winui-window {
+    width: 100%;
+    height: 100vh;
+    background: var(--mica-base);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  /* ==================== 页面头部 ==================== */
+  .page-header {
+    padding: 8px 0 12px;
+    width: 480px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .page-header-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .game-title {
+    flex: 1;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    line-height: 1;
+  }
+
+  .page-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ==================== Fluent 菜单按钮 ==================== */
+  .fluent-menu-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background: var(--button-bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 400;
+    font-family: inherit;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .fluent-menu-button:hover {
+    background: var(--button-bg-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .fluent-menu-button:active {
+    background: var(--button-bg-active);
+  }
+
+  /* ==================== Fluent Card (卡片) ==================== */
+  .fluent-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    width: 480px;
+    max-width: 100%;
+    box-shadow: var(--shadow-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .info-left {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .info-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* 按键提示 (key 标签) */
+  .info-left .key,
+  .key {
+    display: inline-block;
+    padding: 1px 8px;
+    background: var(--button-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 2px;
+  }
+
+  /* WinUI InfoBadge 风格状态显示 */
+  .info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--fluent-blue);
+    color: var(--text-on-accent);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .info-badge.hp { background: var(--fluent-red); }
+  .info-badge.bombs { background: var(--fluent-purple); }
+  .info-badge.score { background: var(--fluent-orange); }
+
+  .badge-label {
+    font-weight: 400;
+    opacity: 0.9;
+    font-size: 12px;
+  }
+
+  .badge-value {
+    font-weight: 700;
+  }
+
+  /* ==================== Canvas 画布 ==================== */
+  .canvas-wrapper {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: var(--shadow-2);
+    margin-bottom: 12px;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 4px;
+    cursor: crosshair;
+  }
+
+  /* ==================== Fluent Button ==================== */
+  .fluent-button {
+    height: 36px;
+    padding: 0 20px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--button-bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .fluent-button:hover {
+    background: var(--button-bg-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .fluent-button:active {
+    background: var(--button-bg-active);
+  }
+
+  .fluent-button.primary {
+    background: var(--fluent-blue);
+    color: var(--text-on-accent);
+    border: 1px solid var(--fluent-blue);
+    font-weight: 600;
+  }
+
+  .fluent-button.primary:hover {
+    background: var(--fluent-blue-light);
+    border-color: var(--fluent-blue-light);
+  }
+
+  .fluent-button.primary:active {
+    background: var(--fluent-blue-dark);
+    border-color: var(--fluent-blue-dark);
+  }
+
+  /* ==================== ContentDialog (游戏结束) ==================== */
+  .dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    animation: dialog-fade-in 0.2s ease;
+  }
+
+  .dialog-overlay.active {
+    display: flex;
+  }
+
+  @keyframes dialog-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .content-dialog {
+    background: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-4);
+    width: 100%;
+    max-width: 360px;
+    overflow: hidden;
+    animation: dialog-scale-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+  }
+
+  @keyframes dialog-scale-in {
+    from {
+      transform: translateY(16px) scale(0.96);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  .dialog-icon-row {
+    padding: 28px 24px 8px;
+    text-align: center;
+  }
+
+  .dialog-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .dialog-icon.fail { background: var(--fluent-red); color: white; }
+  .dialog-icon.success { background: var(--fluent-green); color: white; }
+  .dialog-icon.info { background: var(--fluent-blue); color: white; }
+
+  .dialog-content {
+    padding: 12px 24px 20px;
+    text-align: center;
+  }
+
+  .dialog-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .dialog-score {
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--fluent-orange);
+    letter-spacing: -1px;
+    margin: 10px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dialog-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  .dialog-commands {
+    padding: 12px 24px 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  /* ==================== Fluent Menu Dropdown ==================== */
+  .fluent-menu-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background: var(--button-bg);
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: 400;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .fluent-menu-button:hover {
+    background: var(--button-bg-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .fluent-menu-button:active {
+    background: var(--button-bg-active);
+  }
+
+  .fluent-menu-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 4px;
+    min-width: 180px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-4);
+    padding: 4px;
+    z-index: 1000;
+    display: none;
+    animation: menu-fade-in 0.15s cubic-bezier(0.1, 0.9, 0.2, 1);
+  }
+
+  .fluent-menu-dropdown.show {
+    display: block;
+  }
+
+  @keyframes menu-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-primary);
+    transition: background 0.1s;
+    user-select: none;
+  }
+
+  .menu-item:hover {
+    background: var(--button-bg-hover);
+  }
+
+  .menu-item:active {
+    background: var(--button-bg-active);
+  }
+
+  .menu-icon {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .menu-text {
+    flex: 1;
+  }
+
+  .menu-divider {
+    height: 1px;
+    background: var(--divider);
+    margin: 4px 8px;
+  }
+</style>
+</head>
+<body>
+  <div class="winui-window">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-header-row" style="position:relative;">
+        <button class="fluent-menu-button" id="menuBtn" data-i18n-tooltip="menu.title" title="菜单">☰</button>
+        <div class="game-title" data-i18n="game.title">优势在我 · 飞机大战</div>
+        <div class="page-header-right">
+          <button class="fluent-menu-button" onclick="togglePause()" id="quick-pause-btn" data-i18n-tooltip="action.pause" title="暂停游戏">⏸</button>
+          <button class="fluent-menu-button" onclick="restartGame()" id="quick-restart-btn" data-i18n-tooltip="action.restart" title="重新开始">🔄</button>
+          <button class="fluent-menu-button" onclick="toggleTheme()" id="quick-theme-btn" data-i18n-tooltip="menu.toggleTheme" title="切换主题">☀</button>
+        </div>
+        <!-- 弹出菜单 Dropdown -->
+        <div class="fluent-menu-dropdown" id="menuDropdown">
+          <div class="menu-item" id="mi-theme">
+            <span class="menu-icon">🌙</span>
+            <span class="menu-text" id="mi-theme-text" data-i18n="menu.toggleTheme">切换主题</span>
+          </div>
+          <div class="menu-item" id="mi-restart">
+            <span class="menu-icon">🔄</span>
+            <span class="menu-text" data-i18n="menu.restart">重新开始</span>
+          </div>
+          <div class="menu-item" id="mi-lang">
+            <span class="menu-icon">🌐</span>
+            <span class="menu-text" id="mi-lang-text" data-i18n="menu.language">中文 / English</span>
+          </div>
+          <div class="menu-item" id="mi-about">
+            <span class="menu-icon">ℹ</span>
+            <span class="menu-text" data-i18n="menu.about">关于</span>
+          </div>
+          <div class="menu-divider"></div>
+          <div class="menu-item" id="mi-quit">
+            <span class="menu-icon">✖</span>
+            <span class="menu-text" data-i18n="menu.quit">退出游戏</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fluent Card 状态栏 -->
+    <div class="fluent-card">
+      <div class="info-left" data-i18n="help.move">
+        <span class="key">A</span>
+        <span class="key">D</span>
+        Move &nbsp;·&nbsp;
+        <span class="key" data-i18n="key.space">Space</span>
+        <span data-i18n="help.shoot"> / Mouse Shoot &nbsp;·&nbsp;</span>
+        <span class="key">P</span>
+        <span data-i18n="help.pause"> Pause &nbsp;·&nbsp;</span>
+        <span class="key">R</span>
+        <span class="key">F5</span>
+        <span data-i18n="help.restart"> Restart &nbsp;·&nbsp;</span>
+        <span class="key">Q</span>
+        <span data-i18n="help.bomb"> Bomb</span>
+      </div>
+      <div class="info-right">
+        <span class="info-badge hp">
+          <span class="badge-label" data-i18n="badge.hp">HP</span>
+          <span class="badge-value" id="hp">3</span>
+        </span>
+        <span class="info-badge bombs">
+          <span class="badge-label" data-i18n="badge.bombs">Bomb</span>
+          <span class="badge-value" id="bombs">3</span>
+        </span>
+        <span class="info-badge score">
+          <span class="badge-label" data-i18n="badge.score">Score</span>
+          <span class="badge-value" id="score">0</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Canvas 画布 -->
+    <div class="canvas-wrapper">
+      <canvas id="game" width="480" height="640"></canvas>
+    </div>
+
+  </div>
+
+  <!-- 游戏结束 ContentDialog -->
+  <div class="dialog-overlay" id="gameOver">
+    <div class="content-dialog">
+      <div class="dialog-icon-row">
+        <div class="dialog-icon fail" id="dialog-icon">💥</div>
+      </div>
+      <div class="dialog-content">
+        <div class="dialog-title" id="dialog-title" data-i18n="dialog.title">Game Over</div>
+        <div class="dialog-score" id="finalScore">0</div>
+        <div class="dialog-text" id="endingTxt" data-i18n="dialog.endingLow">Keep it up! Aim for a higher score next time!</div>
+      </div>
+      <div class="dialog-commands">
+        <button class="fluent-button primary" id="restartGameBtn" data-i18n="dialog.playAgain">Play Again</button>
+        <button class="fluent-button" id="quitGameBtn" data-i18n="dialog.quit">Quit Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关于 ContentDialog -->
+  <div class="dialog-overlay" id="aboutDialog">
+    <div class="content-dialog">
+      <div class="dialog-icon-row">
+        <div class="dialog-icon info">✈️</div>
+      </div>
+      <div class="dialog-content">
+        <div class="dialog-title" data-i18n="about.title">关于 · 优势在我</div>
+        <div class="dialog-text" data-i18n="about.desc">
+          一款 WinUI 3 风格的像素飞机大战游戏。
+        </div>
+        <div class="dialog-text" data-i18n="about.tech">
+          技术栈：HTML5 Canvas · Fluent Design
+        </div>
+        <div class="dialog-text" data-i18n="about.version">
+          版本：v1.0
+        </div>
+      </div>
+      <div class="dialog-commands">
+        <button class="fluent-button primary" id="closeAboutBtn" data-i18n="about.close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================
+// 🌐 i18n 语言字典 — 中文 / English
+// ============================================================
+const I18N = {
+  zh: {
+    "game.title": "优势在我 · 飞机大战",
+    "menu.title": "菜单",
+    "menu.toggleTheme": "切换主题",
+    "menu.restart": "重新开始",
+    "menu.language": "切换语言 (EN)",
+    "menu.about": "关于",
+    "menu.quit": "退出游戏",
+    "help.move": "A D 移动 · Space / 鼠标 射击 · P 暂停",
+    "help.shoot": " / 鼠标 射击 · ",
+    "help.pause": " 暂停 · ",
+    "help.restart": " 重新开始",
+    "help.bomb": " 投放炸弹",
+    "key.space": "空格",
+    "badge.hp": "血量",
+    "badge.bombs": "炸弹",
+    "badge.score": "分数",
+    "action.pause": "暂停游戏",
+    "action.resume": "继续游戏",
+    "action.restart": "重新开始",
+    "action.start": "🚀 开始游戏",
+    "start.title": "优势在我",
+    "start.subtitle": "准备出击！",
+    "start.move": " 左右移动",
+    "start.shoot": " / 鼠标 射击",
+    "start.pause": " 暂停",
+    "dialog.title": "游戏结束",
+    "dialog.playAgain": "再来一局",
+    "dialog.quit": "退出游戏",
+    "dialog.endingHigh": "操作出色！战绩优异，再来刷新最高分！",
+    "dialog.endingMid": "发挥不错，稍加练习轻松突破高分！",
+    "dialog.endingLow": "再接再厉，下一把打出更高分数！",
+    "dialog.titleHigh": "精彩战斗！",
+    "dialog.titleMid": "战斗结束",
+    "dialog.titleLow": "游戏结束",
+    "about.title": "关于 · 优势在我",
+    "about.desc": "一款 WinUI 3 风格的像素飞机大战游戏。",
+    "about.tech": "技术栈：HTML5 Canvas · Fluent Design",
+    "about.version": "版本：v1.0",
+    "about.close": "关闭",
+    "quit.confirm": "确定要退出游戏吗？",
+    "theme.light": "浅色主题",
+    "theme.dark": "深色主题",
+  },
+  en: {
+    "game.title": "The Advantage Is Mine · Air Battle",
+    "menu.title": "Menu",
+    "menu.toggleTheme": "Toggle Theme",
+    "menu.restart": "Restart Game",
+    "menu.language": "Switch Language (中文)",
+    "menu.about": "About",
+    "menu.quit": "Quit Game",
+    "help.move": "A D Move · Space / Mouse Shoot · P Pause",
+    "help.shoot": " / Mouse Shoot · ",
+    "help.pause": " Pause · ",
+    "help.restart": " Restart",
+    "help.bomb": " Bomb",
+    "key.space": "Space",
+    "badge.hp": "HP",
+    "badge.bombs": "Bomb",
+    "badge.score": "Score",
+    "action.pause": "Pause Game",
+    "action.resume": "Resume Game",
+    "action.restart": "Restart",
+    "action.start": "🚀 Start Game",
+    "start.title": "The Advantage Is Mine",
+    "start.subtitle": "Prepare for Takeoff!",
+    "start.move": " Move Left / Right",
+    "start.shoot": " / Mouse to Shoot",
+    "start.pause": " Pause",
+    "dialog.title": "Game Over",
+    "dialog.playAgain": "Play Again",
+    "dialog.quit": "Quit Game",
+    "dialog.endingHigh": "Excellent moves! Great score — try to beat your best!",
+    "dialog.endingMid": "Good job! A little more practice and you'll easily beat the high score!",
+    "dialog.endingLow": "Keep it up! Aim for a higher score next time!",
+    "dialog.titleHigh": "Brilliant Battle!",
+    "dialog.titleMid": "Battle Ended",
+    "dialog.titleLow": "Game Over",
+    "about.title": "About · The Advantage Is Mine",
+    "about.desc": "A pixel-style air battle game with WinUI 3 Fluent Design.",
+    "about.tech": "Tech: HTML5 Canvas · Fluent Design",
+    "about.version": "Version: v1.0",
+    "about.close": "Close",
+    "quit.confirm": "Are you sure you want to quit?",
+    "theme.light": "Light Theme",
+    "theme.dark": "Dark Theme",
+  }
+};
+
+// 当前语言
+let currentLang = 'zh';
+
+// ============================================================
+// applyLanguage() — 应用语言到所有带 data-i18n 的元素
+// ============================================================
+function applyLanguage() {
+  const dict = I18N[currentLang];
+
+  // 1. 文本元素
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  // 2. Tooltip (title 属性)
+  document.querySelectorAll('[data-i18n-tooltip]').forEach(el => {
+    const key = el.getAttribute('data-i18n-tooltip');
+    if (dict[key]) el.setAttribute('title', dict[key]);
+  });
+
+  // 3. 浏览器标签页标题
+  document.title = dict['game.title'];
+
+  // 4. 主题切换菜单项 — 根据当前主题动态显示文字和图标
+  const miThemeText = document.getElementById('mi-theme-text');
+  const miThemeIcon = document.querySelector('#mi-theme .menu-icon');
+  if (miThemeText) {
+    miThemeText.textContent = currentTheme === 'dark' ? dict['theme.light'] : dict['theme.dark'];
+    if (miThemeIcon) miThemeIcon.textContent = currentTheme === 'dark' ? '☀' : '🌙';
+  }
+
+  // 5. 语言切换菜单项 — 显示"切换到另一语言"
+  const miLangText = document.getElementById('mi-lang-text');
+  if (miLangText) {
+    miLangText.textContent = currentLang === 'zh' ? dict['menu.language'] : dict['menu.language'];
+  }
+
+  // 6. 标题栏暂停按钮的图标和 tooltip
+  const pauseIcon = document.getElementById('quick-pause-btn');
+  if (pauseIcon) {
+    pauseIcon.textContent = isPaused ? '▶' : '⏸';
+    pauseIcon.setAttribute('title', isPaused ? dict['action.resume'] : dict['action.pause']);
+  }
+}
+
+// 切换语言
+function toggleLanguage() {
+  currentLang = (currentLang === 'zh') ? 'en' : 'zh';
+  applyLanguage();
+}
+
+const cvs = document.getElementById("game");
+const ctx = cvs.getContext("2d");
+const scoreText = document.getElementById('score');
+const hpText = document.getElementById('hp');
+const bombsText = document.getElementById('bombs');
+const gameOverMask = document.getElementById('gameOver');
+const finalScoreText = document.getElementById('finalScore');
+const endingTxt = document.getElementById('endingTxt');
+const aboutMask = document.getElementById('aboutDialog');
+let gameRun = true;
+let isPaused = false;
+let score = 0;
+let lastShootTime = 0;
+const SHOOT_COOLDOWN = 200;
+let isMouseDown = false;
+
+// 主题状态
+let currentTheme = 'light';
+
+function toggleTheme() {
+  currentTheme = (currentTheme === 'light') ? 'dark' : 'light';
+  if (currentTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  document.getElementById('quick-theme-btn').textContent = (currentTheme === 'light') ? '☀' : '🌙';
+  // 同步更新主题菜单项
+  applyLanguage();
+}
+
+// 背景星星
+let stars = Array.from({length: 40}, () => ({
+  x: Math.random() * cvs.width,
+  y: Math.random() * cvs.height,
+  speed: 0.3 + Math.random() * 1.2,
+  size: Math.random() * 2 + 0.5
+}));
+
+// 飞机固定参数
+let player = {
+    x: 220,
+    y: 550,
+    w: 44, h: 36, speed: 4,
+    color: "#3498ff", bullets: [], hp: 3, bombs: 3,
+    invincible: false, invincibleTime: 0
+};
+const axisY = player.y + player.h / 2;
+const centerX = cvs.width / 2;
+
+let enemies = [];
+let explosions = [];
+let activeBombs = []; // 飞行中的星际炸弹
+let bombExplosions = []; // 炸弹爆炸的冲击波特效
+let keys = {};
+
+document.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "KeyP") togglePause();
+    if (e.code === "KeyR" || e.code === "F5") {
+        e.preventDefault();
+        restartGame();
+    }
+    if (e.code === "KeyQ") fireBomb();
+    if (e.code === "Escape") {
+        document.getElementById('menuDropdown').classList.toggle('show');
+    }
+});
+document.addEventListener("keyup", e => keys[e.code] = false);
+
+cvs.addEventListener('mousedown', () => isMouseDown = true);
+cvs.addEventListener('mouseup', () => isMouseDown = false);
+cvs.addEventListener('mouseout', () => isMouseDown = false);
+
+// ===== Fluent Menu 菜单交互 =====
+const menuBtn = document.getElementById('menuBtn');
+const menuDropdown = document.getElementById('menuDropdown');
+
+menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menuDropdown.classList.toggle('show');
+});
+
+document.addEventListener('click', (e) => {
+    if (!menuDropdown.contains(e.target) && e.target !== menuBtn) {
+        menuDropdown.classList.remove('show');
+    }
+});
+
+document.getElementById('mi-theme').addEventListener('click', () => {
+    toggleTheme();
+    menuDropdown.classList.remove('show');
+});
+document.getElementById('mi-restart').addEventListener('click', () => {
+    restartGame();
+    menuDropdown.classList.remove('show');
+});
+document.getElementById('mi-lang').addEventListener('click', () => {
+    toggleLanguage();
+    menuDropdown.classList.remove('show');
+});
+document.getElementById('mi-about').addEventListener('click', () => {
+    openAboutDialog();
+    menuDropdown.classList.remove('show');
+});
+document.getElementById('mi-quit').addEventListener('click', () => {
+    quitGame();
+    menuDropdown.classList.remove('show');
+});
+
+document.getElementById('restartGameBtn').addEventListener('click', restartGame);
+document.getElementById('quitGameBtn').addEventListener('click', quitGame);
+document.getElementById('closeAboutBtn').addEventListener('click', closeAboutDialog);
+aboutMask.addEventListener('click', (e) => {
+    if (e.target === aboutMask) closeAboutDialog();
+});
+
+let wasPausedBeforeAbout = false;
+
+function openAboutDialog() {
+    wasPausedBeforeAbout = isPaused;
+    if (gameRun && !isPaused) togglePause();
+    aboutMask.classList.add('active');
+}
+
+function closeAboutDialog() {
+    aboutMask.classList.remove('active');
+    if (gameRun && !wasPausedBeforeAbout && isPaused) togglePause();
+}
+
+function shoot() {
+    const now = Date.now();
+    if (now - lastShootTime < SHOOT_COOLDOWN) return;
+    lastShootTime = now;
+
+    player.bullets.push({
+        x: player.x + player.w / 2 - 3,
+        y: player.y - 8,
+        w: 6, h: 14, speed: 14
+    });
+}
+
+function fireBomb() {
+    if (!gameRun || player.bombs <= 0) return;
+    player.bombs--;
+    bombsText.textContent = player.bombs;
+    activeBombs.push({
+        x: player.x + player.w / 2 - 8,
+        y: player.y - 20,
+        w: 16, h: 24, speed: 8,
+        traveled: 0,
+        explodeDistance: 200 // 飞行200像素后爆炸
+    });
+}
+
+function bombExplode(x, y) {
+    const radius = 100; // 爆炸半径100像素
+    // 消灭范围内的敌人
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const ex = e.x + e.w / 2;
+        const ey = e.y + e.h / 2;
+        const dx = ex - x;
+        const dy = ey - y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist <= radius) {
+            createExplosion(ex, ey);
+            enemies.splice(i, 1);
+            score += 10;
+        }
+    }
+    // 添加炸弹冲击波特效
+    bombExplosions.push({ x, y, size: 0, maxSize: radius, alpha: 1 });
+}
+
+function createEnemy() {
+    const w = 32, h = 32;
+    const x = Math.floor(Math.random() * (cvs.width - w));
+    const speed = 0.15 + Math.random() * 0.25 + Math.floor(score / 1500) * 0.08;
+    enemies.push({ x, y: -h, w, h, speed, color: '#ff9999' });
+}
+
+function isHit(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x &&
+           a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function createExplosion(x, y) {
+    explosions.push({ x, y, size: 0, maxSize: 24, alpha: 1 });
+}
+
+// 像素正视图战机
+function drawPlayer() {
+    if (player.invincible && Math.floor(Date.now() / 100) % 2) return;
+    const px = 4;
+    const ox = player.x;
+    const oy = player.y;
+    const clrBody = "#d0d8e0";
+    const clrYellow = "#ffcc00";
+    const clrRed = "#ff3300";
+    const clrCockpit = "#805000";
+    const clrTip = "#222222";
+
+    const pixelMap = [
+        "    NN    ",
+        "   NNNN   ",
+        "  CCCCCC  ",
+        " CCCCCCCC ",
+        "WWCCCCCCWW",
+        "WWCCCCCCWW",
+        " WWWWWWWW ",
+        "  WYRYRW  ",
+    ];
+    const colorDict = {
+        N: clrTip, C: clrCockpit, W: clrBody, Y: clrYellow, R: clrRed
+    };
+    for (let row = 0; row < pixelMap.length; row++) {
+        const line = pixelMap[row];
+        for (let col = 0; col < line.length; col++) {
+            const char = line[col];
+            if (char === " ") continue;
+            ctx.fillStyle = colorDict[char];
+            ctx.fillRect(ox + col * px, oy + row * px, px, px);
+        }
+    }
+}
+
+// 绘制像素敌机
+function drawEnemy(enemy) {
+    const px = 4;
+    const ox = enemy.x;
+    const oy = enemy.y;
+    const pixelMap = [
+        "  RR  ",
+        " RRRR ",
+        " RRRR ",
+        "R RRRR R",
+        "R Y YY R",
+        " RR R R ",
+        " R    R ",
+    ];
+    for (let row = 0; row < pixelMap.length; row++) {
+        const line = pixelMap[row];
+        for (let col = 0; col < line.length; col++) {
+            const char = line[col];
+            if (char === " ") continue;
+            if (char === "Y") ctx.fillStyle = "#FFEB3B";
+            else ctx.fillStyle = enemy.color;
+            ctx.fillRect(ox + col * px, oy + row * px, px, px);
+        }
+    }
+}
+
+// 绘制红线+数轴
+function drawAxis() {
+    ctx.strokeStyle = "rgba(255, 34, 34, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, axisY);
+    ctx.lineTo(cvs.width, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255, 238, 238, 0.6)";
+    ctx.font = "11px 'Segoe UI', Arial";
+    const step = 60;
+    for (let x = 0; x <= cvs.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, axisY - 5);
+        ctx.lineTo(x, axisY + 5);
+        ctx.stroke();
+        let num = x - centerX;
+        ctx.fillText(num, x + 2, axisY + 16);
+    }
+}
+
+function drawBullet(bullet) {
+    // Fluent 风格子弹 —— 蓝色渐变发光体
+    const gradient = ctx.createLinearGradient(bullet.x, bullet.y, bullet.x, bullet.y + bullet.h);
+    gradient.addColorStop(0, "#9FD6FF");
+    gradient.addColorStop(1, "#0078D4");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(bullet.x, bullet.y, bullet.w, bullet.h);
+    // 外发光小边框
+    ctx.strokeStyle = "rgba(0, 120, 212, 0.3)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bullet.x - 1, bullet.y - 1, bullet.w + 2, bullet.h + 2);
+}
+
+function drawExplosion(exp) {
+    // Fluent 风格爆炸 —— 圆环扩散
+    ctx.beginPath();
+    ctx.arc(exp.x, exp.y, exp.size, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 68, 68, ${exp.alpha})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // 内部小实心圆
+    ctx.beginPath();
+    ctx.arc(exp.x, exp.y, exp.size * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 200, 68, ${exp.alpha * 0.8})`;
+    ctx.fill();
+}
+
+// 绘制星际炸弹 (飞行中)
+function drawBomb(bomb) {
+    // 外层光晕
+    const gradient = ctx.createRadialGradient(
+        bomb.x + bomb.w / 2, bomb.y + bomb.h / 2, 2,
+        bomb.x + bomb.w / 2, bomb.y + bomb.h / 2, 18
+    );
+    gradient.addColorStop(0, "rgba(255, 200, 100, 0.9)");
+    gradient.addColorStop(0.5, "rgba(255, 100, 50, 0.5)");
+    gradient.addColorStop(1, "rgba(255, 50, 0, 0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(bomb.x - 6, bomb.y - 6, bomb.w + 12, bomb.h + 12);
+
+    // 弹体 - 橙红色火箭
+    ctx.fillStyle = "#ff6b35";
+    ctx.fillRect(bomb.x + 2, bomb.y + 4, bomb.w - 4, bomb.h - 6);
+
+    // 尖端
+    ctx.fillStyle = "#ffcc00";
+    ctx.beginPath();
+    ctx.moveTo(bomb.x + bomb.w / 2, bomb.y);
+    ctx.lineTo(bomb.x + bomb.w - 2, bomb.y + 8);
+    ctx.lineTo(bomb.x + 2, bomb.y + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // 尾焰
+    ctx.fillStyle = "rgba(255, 220, 100, 0.9)";
+    ctx.beginPath();
+    ctx.moveTo(bomb.x + bomb.w / 2 - 4, bomb.y + bomb.h);
+    ctx.lineTo(bomb.x + bomb.w / 2 + 4, bomb.y + bomb.h);
+    ctx.lineTo(bomb.x + bomb.w / 2, bomb.y + bomb.h + 8 + Math.random() * 4);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// 绘制炸弹冲击波
+function drawBombExplosion(exp) {
+    // 外层大圆环
+    ctx.beginPath();
+    ctx.arc(exp.x, exp.y, exp.size, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 150, 50, ${exp.alpha})`;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // 中层
+    ctx.beginPath();
+    ctx.arc(exp.x, exp.y, exp.size * 0.7, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 220, 100, ${exp.alpha * 0.9})`;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // 内部实心发光
+    ctx.beginPath();
+    ctx.arc(exp.x, exp.y, exp.size * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 200, ${exp.alpha * 0.6})`;
+    ctx.fill();
+}
+
+// 绘制背景星星
+function drawStars() {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+    for (let s of stars) {
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+        s.y += s.speed;
+        if (s.y > cvs.height) {
+            s.y = 0;
+            s.x = Math.random() * cvs.width;
+        }
+    }
+}
+
+function togglePause() {
+    if (!gameRun) return;
+    isPaused = !isPaused;
+    const dict = I18N[currentLang];
+    const pauseIcon = document.getElementById('quick-pause-btn');
+    if (pauseIcon) {
+        pauseIcon.textContent = isPaused ? '▶' : '⏸';
+        pauseIcon.setAttribute('title', isPaused ? dict['action.resume'] : dict['action.pause']);
+    }
+}
+
+function gameOver() {
+    gameRun = false;
+    finalScoreText.textContent = score;
+    const dict = I18N[currentLang];
+    if (score >= 500) {
+        endingTxt.textContent = dict['dialog.endingHigh'];
+        document.getElementById('dialog-icon').textContent = "🏆";
+        document.getElementById('dialog-icon').className = "dialog-icon success";
+        document.getElementById('dialog-title').textContent = dict['dialog.titleHigh'];
+    } else if (score >= 200) {
+        endingTxt.textContent = dict['dialog.endingMid'];
+        document.getElementById('dialog-icon').textContent = "✨";
+        document.getElementById('dialog-icon').className = "dialog-icon info";
+        document.getElementById('dialog-title').textContent = dict['dialog.titleMid'];
+    } else {
+        endingTxt.textContent = dict['dialog.endingLow'];
+        document.getElementById('dialog-icon').textContent = "💥";
+        document.getElementById('dialog-icon').className = "dialog-icon fail";
+        document.getElementById('dialog-title').textContent = dict['dialog.titleLow'];
+    }
+    gameOverMask.classList.add('active');
+}
+
+function quitGame() {
+    // Electron 桌面环境：关闭窗口
+    if (window.require) {
+        try {
+            const remote = window.require('@electron/remote');
+            remote.getCurrentWindow().close();
+            return;
+        } catch(e) {}
+    }
+    // 浏览器环境：直接关闭（不弹确认）
+    try { window.close(); } catch(e) {}
+}
+
+function restartGame() {
+    gameRun = true;
+    isPaused = false;
+    score = 0;
+    isMouseDown = false;
+    player = {
+        x: 220, y: 550, w: 44, h: 36, speed: 4,
+        color: "#3498ff", bullets: [], hp: 3, bombs: 3,
+        invincible: false, invincibleTime: 0
+    };
+    enemies = [];
+    explosions = [];
+    activeBombs = [];
+    bombExplosions = [];
+    keys = {};
+    lastShootTime = 0;
+
+    scoreText.textContent = score;
+    hpText.textContent = player.hp;
+    bombsText.textContent = player.bombs;
+    gameOverMask.classList.remove('active');
+    const pauseIcon = document.getElementById('quick-pause-btn');
+    if (pauseIcon) {
+        pauseIcon.textContent = '⏸';
+        pauseIcon.setAttribute('title', I18N[currentLang]['action.pause']);
+    }
+}
+
+function gameLoop() {
+    requestAnimationFrame(gameLoop);
+    if (!gameRun || isPaused) return;
+
+    // 根据主题切换画布背景
+    const bgColor = currentTheme === 'dark'
+        ? "#0a0e1a"   // 深蓝黑
+        : "#0d1530";  // 深宇宙蓝
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+    // 背景星星
+    drawStars();
+
+    drawAxis();
+
+    if (Math.random() < 0.011) createEnemy();
+
+    if (keys["KeyA"]) {
+        player.x -= player.speed;
+        if (player.x < 0) player.x = 0;
+    }
+    if (keys["KeyD"]) {
+        player.x += player.speed;
+        if (player.x > cvs.width - player.w) player.x = cvs.width - player.w;
+    }
+
+    if (keys["Space"] || isMouseDown) shoot();
+
+    if (player.invincible) {
+        player.invincibleTime--;
+        if (player.invincibleTime <= 0) player.invincible = false;
+    }
+
+    drawPlayer();
+
+    for (let i = player.bullets.length - 1; i >= 0; i--) {
+        const b = player.bullets[i];
+        b.y -= b.speed;
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (isHit(b, e)) {
+                createExplosion(e.x + e.w / 2, e.y + e.h / 2);
+                enemies.splice(j, 1);
+                player.bullets.splice(i, 1);
+                score += 10;
+                scoreText.textContent = score;
+                break;
+            }
+        }
+
+        if (b.y < -b.h) player.bullets.splice(i, 1);
+        else drawBullet(b);
+    }
+
+    // 星际炸弹飞行与爆炸
+    for (let i = activeBombs.length - 1; i >= 0; i--) {
+        const bomb = activeBombs[i];
+        bomb.y -= bomb.speed;
+        bomb.traveled += bomb.speed;
+        // 到达目标距离或飞出屏幕 → 爆炸
+        if (bomb.traveled >= bomb.explodeDistance || bomb.y + bomb.h < 0) {
+            const bx = bomb.x + bomb.w / 2;
+            const by = Math.max(bomb.y + bomb.h / 2, 100);
+            bombExplode(bx, by);
+            activeBombs.splice(i, 1);
+            continue;
+        }
+        drawBomb(bomb);
+    }
+
+    // 炸弹冲击波特效更新
+    for (let i = bombExplosions.length - 1; i >= 0; i--) {
+        const exp = bombExplosions[i];
+        exp.size += 8;
+        exp.alpha -= 0.025;
+        if (exp.alpha <= 0 || exp.size >= exp.maxSize * 1.5) bombExplosions.splice(i, 1);
+        else drawBombExplosion(exp);
+    }
+
+    // 更新分数显示（炸弹可能批量消灭敌人）
+    scoreText.textContent = score;
+
+    for (let i = explosions.length - 1; i >= 0; i--) {
+        const exp = explosions[i];
+        exp.size += 1.5;
+        exp.alpha -= 0.04;
+        if (exp.alpha <= 0) explosions.splice(i, 1);
+        else drawExplosion(exp);
+    }
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.y += e.speed;
+
+        if (!player.invincible && isHit(e, player)) {
+            createExplosion(player.x + player.w / 2, player.y + player.h / 2);
+            player.hp--;
+            hpText.textContent = player.hp;
+            enemies.splice(i, 1);
+
+            if (player.hp <= 0) {
+                gameOver();
+                return;
+            }
+            player.invincible = true;
+            player.invincibleTime = 60;
+        }
+
+        if (e.y > cvs.height) enemies.splice(i, 1);
+        else drawEnemy(e);
+    }
+}
+
+// 初始化：应用默认语言（中文）
+applyLanguage();
+gameLoop();
+</script>
+</body>
+</html>

@@ -1,11 +1,22 @@
 {
-  "name": "fluentgems",
+  "name": "pixel-pilot",
   "version": "1.0.0",
-  "description": "FluentGems - Fluent Design 风格消消乐游戏",
+  "description": "A pixel-style airplane shooter game featuring WinUI 3 Fluent Design UI, light/dark themes, and bilingual support. Packaged as a Windows desktop app with Electron.",
   "main": "main.js",
-  "author": "FluentGems Studio",
+  "author": "Pixel Pilot Team",
   "license": "MIT",
-  "keywords": ["electron", "winui3", "fluent-design", "game", "match3", "xiaoxiaole", "gems"],
+  "keywords": [
+    "electron",
+    "winui3",
+    "fluent-design",
+    "game",
+    "airplane",
+    "shooter",
+    "pixel-art",
+    "canvas",
+    "windows",
+    "desktop"
+  ],
   "scripts": {
     "start": "electron .",
     "dev": "electron . --enable-logging",
@@ -18,42 +29,29 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.fluentgems.game",
-    "productName": "FluentGems",
+    "appId": "com.pixelpilot.game",
+    "productName": "Pixel Pilot",
     "directories": {
       "output": "dist"
     },
     "files": [
       "main.js",
       "preload.js",
-      "xiaoxiaole.html",
-      "icon.png",
-      "icon-256.png",
-      "icon.ico"
+      "飞机大战.html",
+      "icon-airplane.ico"
     ],
     "asar": true,
     "win": {
-      "icon": "icon.ico",
+      "icon": "icon-airplane.ico",
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
         {
           "target": "portable",
           "arch": ["x64"]
         }
       ]
     },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "FluentGems",
-      "deleteAppDataOnUninstall": false,
-      "differentialPackage": true
+    "portable": {
+      "artifactName": "Pixel-Pilot-v${version}-Portable.exe"
     }
   }
 }
